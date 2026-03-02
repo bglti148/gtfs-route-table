@@ -112,6 +112,10 @@ add_action( 'init', function () {
                 'type'    => 'string',
                 'default' => '',
             ),
+            'filterAgency' => array(
+                'type'    => 'string',
+                'default' => '',
+            ),
         ),
         'render_callback' => 'mata_gtfs_render_block',
     ) );
@@ -136,17 +140,25 @@ add_action( 'wp_enqueue_scripts', function () {
  * @return string HTML output.
  */
 function mata_gtfs_render_block( $attributes ) {
-    $default_route = ! empty( $attributes['defaultRoute'] ) ? esc_attr( $attributes['defaultRoute'] ) : '';
+    $default_route  = ! empty( $attributes['defaultRoute'] ) ? esc_attr( $attributes['defaultRoute'] ) : '';
+    $filter_agency  = ! empty( $attributes['filterAgency'] ) ? esc_attr( $attributes['filterAgency'] ) : '';
 
     $html  = '<div class="mata-gtfs-timetable"';
     if ( $default_route ) {
         $html .= ' data-default-route="' . $default_route . '"';
     }
+    if ( $filter_agency ) {
+        $html .= ' data-filter-agency="' . $filter_agency . '"';
+    }
     $html .= '>';
     $html .= '<div class="mata-gtfs-timetable__controls">';
-    $html .= '<select class="mata-gtfs-timetable__route-select" aria-label="' . esc_attr__( 'Select route', 'mata-gtfs' ) . '">';
-    $html .= '<option value="">' . esc_html__( 'Loading routes…', 'mata-gtfs' ) . '</option>';
-    $html .= '</select>';
+    $html .= '<div class="mata-gtfs-timetable__dropdown" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-label="' . esc_attr__( 'Select route', 'mata-gtfs' ) . '">';
+    $html .= '<button type="button" class="mata-gtfs-timetable__dropdown-trigger">';
+    $html .= '<span class="mata-gtfs-timetable__dropdown-label">' . esc_html__( 'Loading routes…', 'mata-gtfs' ) . '</span>';
+    $html .= '<span class="mata-gtfs-timetable__dropdown-arrow" aria-hidden="true">&#9662;</span>';
+    $html .= '</button>';
+    $html .= '<ul class="mata-gtfs-timetable__dropdown-list" role="listbox" tabindex="-1"></ul>';
+    $html .= '</div>';
     $html .= '<input type="date" class="mata-gtfs-timetable__date-input" aria-label="' . esc_attr__( 'Select date', 'mata-gtfs' ) . '">';
     $html .= '</div>';
     $html .= '<div class="mata-gtfs-timetable__tables"></div>';

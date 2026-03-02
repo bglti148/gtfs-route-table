@@ -11,6 +11,7 @@
     var InspectorControls = wp.blockEditor.InspectorControls;
     var PanelBody = wp.components.PanelBody;
     var TextControl = wp.components.TextControl;
+    var SelectControl = wp.components.SelectControl;
     var Disabled = wp.components.Disabled;
 
     registerBlockType('mata/timetable-viewer', {
@@ -27,10 +28,15 @@
                 type: 'string',
                 default: '',
             },
+            filterAgency: {
+                type: 'string',
+                default: '',
+            },
         },
 
         edit: function (props) {
             var defaultRoute = props.attributes.defaultRoute;
+            var filterAgency = props.attributes.filterAgency;
 
             return el(
                 wp.element.Fragment,
@@ -42,6 +48,19 @@
                     el(
                         PanelBody,
                         { title: 'Timetable Settings', initialOpen: true },
+                        el(SelectControl, {
+                            label: 'Route Category',
+                            help: 'Filter routes by transit type. Leave on "All Routes" to show everything.',
+                            value: filterAgency,
+                            options: [
+                                { label: 'All Routes', value: '' },
+                                { label: 'Bus', value: '1' },
+                                { label: 'Trolley', value: '2' },
+                            ],
+                            onChange: function (value) {
+                                props.setAttributes({ filterAgency: value });
+                            },
+                        }),
                         el(TextControl, {
                             label: 'Default Route ID',
                             help: 'Pre-select a route when the block loads (e.g., "42" for Crosstown). Leave blank for no default.',
@@ -63,9 +82,17 @@
                             'div',
                             { className: 'mata-gtfs-timetable__controls' },
                             el(
-                                'select',
-                                { className: 'mata-gtfs-timetable__route-select' },
-                                el('option', null, defaultRoute ? 'Route ' + defaultRoute : 'Select a route…')
+                                'div',
+                                { className: 'mata-gtfs-timetable__dropdown' },
+                                el(
+                                    'button',
+                                    { className: 'mata-gtfs-timetable__dropdown-trigger', type: 'button' },
+                                    el('span', { className: 'mata-gtfs-timetable__route-dot', style: { backgroundColor: '#0000FF' } }),
+                                    el('span', { className: 'mata-gtfs-timetable__dropdown-label' },
+                                        defaultRoute ? 'Route ' + defaultRoute : 'Select a route\u2026'
+                                    ),
+                                    el('span', { className: 'mata-gtfs-timetable__dropdown-arrow' }, '\u25BE')
+                                )
                             ),
                             el('input', {
                                 type: 'date',

@@ -63,7 +63,9 @@ class MATA_GTFS_REST_API {
      */
     public function get_routes( $request ) {
         $cached = get_transient( 'mata_gtfs_routes' );
-        if ( false !== $cached ) {
+        // Validate cached data has agency_id (added in v1.1). Stale cache
+        // from a prior version won't have it, so re-query the database.
+        if ( false !== $cached && is_array( $cached ) && ! empty( $cached ) && isset( $cached[0]->agency_id ) ) {
             return rest_ensure_response( $cached );
         }
 
@@ -71,7 +73,7 @@ class MATA_GTFS_REST_API {
         $table = $wpdb->prefix . 'gtfs_routes';
 
         $routes = $wpdb->get_results(
-            "SELECT route_id, route_short_name, route_long_name, route_color, route_text_color
+            "SELECT route_id, agency_id, route_short_name, route_long_name, route_color, route_text_color
              FROM {$table}
              ORDER BY CAST(route_id AS UNSIGNED)"
         ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared

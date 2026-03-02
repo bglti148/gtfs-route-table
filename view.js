@@ -37,50 +37,202 @@
      * @param {HTMLElement} block The block wrapper element.
      */
     function initBlock(block) {
-        var routeSelect = block.querySelector('.mata-gtfs-timetable__route-select');
+        var dropdown = block.querySelector('.mata-gtfs-timetable__dropdown');
         var dateInput = block.querySelector('.mata-gtfs-timetable__date-input');
         var tablesContainer = block.querySelector('.mata-gtfs-timetable__tables');
         var messageEl = block.querySelector('.mata-gtfs-timetable__message');
         var defaultRoute = block.getAttribute('data-default-route') || '';
+        var filterAgency = block.getAttribute('data-filter-agency') || '';
 
-        if (!routeSelect || !dateInput || !tablesContainer) {
+        if (!dropdown || !dateInput || !tablesContainer) {
             return;
         }
+
+        // Dropdown state.
+        var state = { value: '', routes: [] };
 
         // Set date input to today.
         var today = new Date().toISOString().split('T')[0];
         dateInput.value = today;
 
         // Fetch routes and populate dropdown.
-        fetchRoutes(routeSelect, defaultRoute, function () {
-            // If a default route is set or a route is selected, fetch schedule.
-            if (routeSelect.value) {
-                fetchSchedule(routeSelect.value, dateInput.value, block);
+        fetchRoutes(dropdown, state, defaultRoute, filterAgency, function () {
+            if (state.value) {
+                fetchSchedule(state.value, dateInput.value, block);
             }
         });
 
-        // Event listeners.
-        routeSelect.addEventListener('change', function () {
-            if (routeSelect.value && dateInput.value) {
-                fetchSchedule(routeSelect.value, dateInput.value, block);
+        // Set up dropdown interaction.
+        initDropdown(dropdown, state, function (routeId) {
+            if (routeId && dateInput.value) {
+                fetchSchedule(routeId, dateInput.value, block);
             }
         });
 
         dateInput.addEventListener('change', function () {
-            if (routeSelect.value && dateInput.value) {
-                fetchSchedule(routeSelect.value, dateInput.value, block);
+            if (state.value && dateInput.value) {
+                fetchSchedule(state.value, dateInput.value, block);
             }
         });
     }
 
     /**
-     * Fetch routes from the REST API and populate the select element.
+     * Initialize the custom dropdown's open/close and keyboard behavior.
      *
-     * @param {HTMLSelectElement} selectEl    The route dropdown.
-     * @param {string}           defaultRoute Route ID to pre-select.
-     * @param {Function}         callback     Called after routes are loaded.
+     * @param {HTMLElement} dropdown The .mata-gtfs-timetable__dropdown element.
+     * @param {Object}      state    Shared state object with `value` and `routes`.
+     * @param {Function}    onChange Called with the new route_id when selection changes.
      */
-    function fetchRoutes(selectEl, defaultRoute, callback) {
+    function initDropdown(dropdown, state, onChange) {
+        var trigger = dropdown.querySelector('.mata-gtfs-timetable__dropdown-trigger');
+        var list = dropdown.querySelector('.mata-gtfs-timetable__dropdown-list');
+        var activeIndex = -1;
+
+        function open() {
+            dropdown.setAttribute('aria-expanded', 'true');
+            list.style.display = 'block';
+
+            // Scroll to active option.
+            var active = list.querySelector('[aria-selected="true"]');
+            if (active) {
+                active.scrollIntoView({ block: 'nearest' });
+                activeIndex = getOptionIndex(active);
+            }
+        }
+
+        function close() {
+            dropdown.setAttribute('aria-expanded', 'false');
+            list.style.display = 'none';
+            activeIndex = -1;
+            clearHighlight();
+        }
+
+        function isOpen() {
+            return dropdown.getAttribute('aria-expanded') === 'true';
+        }
+
+        function getOptions() {
+            return list.querySelectorAll('[role="option"]');
+        }
+
+        function getOptionIndex(el) {
+            var options = getOptions();
+            for (var i = 0; i < options.length; i++) {
+                if (options[i] === el) return i;
+            }
+            return -1;
+        }
+
+        function clearHighlight() {
+            var options = getOptions();
+            for (var i = 0; i < options.length; i++) {
+                options[i].classList.remove('is-highlighted');
+            }
+        }
+
+        function highlightIndex(idx) {
+            var options = getOptions();
+            if (idx < 0 || idx >= options.length) return;
+            clearHighlight();
+            activeIndex = idx;
+            options[idx].classList.add('is-highlighted');
+            options[idx].scrollIntoView({ block: 'nearest' });
+        }
+
+        function selectOption(optionEl) {
+            var options = getOptions();
+            for (var i = 0; i < options.length; i++) {
+                options[i].setAttribute('aria-selected', 'false');
+            }
+            optionEl.setAttribute('aria-selected', 'true');
+
+            var routeId = optionEl.getAttribute('data-value');
+            state.value = routeId;
+
+            // Update trigger label.
+            var label = dropdown.querySelector('.mata-gtfs-timetable__dropdown-label');
+            label.innerHTML = optionEl.innerHTML;
+
+            close();
+            trigger.focus();
+
+            if (typeof onChange === 'function') {
+                onChange(routeId);
+            }
+        }
+
+        // Toggle on click.
+        trigger.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (isOpen()) {
+                close();
+            } else {
+                open();
+            }
+        });
+
+        // Select on option click.
+        list.addEventListener('click', function (e) {
+            var option = e.target.closest('[role="option"]');
+            if (option) {
+                selectOption(option);
+            }
+        });
+
+        // Close on outside click.
+        document.addEventListener('click', function (e) {
+            if (isOpen() && !dropdown.contains(e.target)) {
+                close();
+            }
+        });
+
+        // Keyboard navigation.
+        trigger.addEventListener('keydown', function (e) {
+            var key = e.key;
+            if (key === 'ArrowDown' || key === 'ArrowUp') {
+                e.preventDefault();
+                if (!isOpen()) {
+                    open();
+                } else {
+                    var options = getOptions();
+                    if (key === 'ArrowDown') {
+                        highlightIndex(Math.min(activeIndex + 1, options.length - 1));
+                    } else {
+                        highlightIndex(Math.max(activeIndex - 1, 0));
+                    }
+                }
+            } else if (key === 'Enter' || key === ' ') {
+                e.preventDefault();
+                if (isOpen() && activeIndex >= 0) {
+                    selectOption(getOptions()[activeIndex]);
+                } else if (!isOpen()) {
+                    open();
+                }
+            } else if (key === 'Escape') {
+                if (isOpen()) {
+                    e.preventDefault();
+                    close();
+                }
+            }
+        });
+
+        // Store reference for fetchRoutes to access.
+        dropdown._selectOption = selectOption;
+    }
+
+    /**
+     * Fetch routes from the REST API and populate the custom dropdown.
+     *
+     * @param {HTMLElement} dropdown     The dropdown container element.
+     * @param {Object}      state        Shared state object.
+     * @param {string}      defaultRoute Route ID to pre-select.
+     * @param {string}      filterAgency Agency ID to filter by (empty = all).
+     * @param {Function}    callback     Called after routes are loaded.
+     */
+    function fetchRoutes(dropdown, state, defaultRoute, filterAgency, callback) {
+        var list = dropdown.querySelector('.mata-gtfs-timetable__dropdown-list');
+        var label = dropdown.querySelector('.mata-gtfs-timetable__dropdown-label');
+
         fetch(REST_URL + 'routes', {
             method: 'GET',
             headers: {
@@ -94,27 +246,51 @@
                 return response.json();
             })
             .then(function (routes) {
-                // Clear loading option.
-                selectEl.innerHTML = '';
-
-                // Add placeholder.
-                var placeholder = document.createElement('option');
-                placeholder.value = '';
-                placeholder.textContent = 'Select a route\u2026';
-                selectEl.appendChild(placeholder);
-
-                // Add route options.
-                for (var i = 0; i < routes.length; i++) {
-                    var route = routes[i];
-                    var option = document.createElement('option');
-                    option.value = route.route_id;
-                    option.textContent = route.route_short_name + ' \u2014 ' + route.route_long_name;
-                    selectEl.appendChild(option);
+                // Filter by agency if specified.
+                if (filterAgency) {
+                    routes = routes.filter(function (route) {
+                        return route.agency_id === filterAgency;
+                    });
                 }
 
+                state.routes = routes;
+                list.innerHTML = '';
+
+                // Build route options with colored dots.
+                var defaultOption = null;
+                for (var i = 0; i < routes.length; i++) {
+                    var route = routes[i];
+                    var li = document.createElement('li');
+                    li.setAttribute('role', 'option');
+                    li.setAttribute('aria-selected', 'false');
+                    li.setAttribute('data-value', route.route_id);
+                    li.className = 'mata-gtfs-timetable__dropdown-option';
+
+                    var dot = document.createElement('span');
+                    dot.className = 'mata-gtfs-timetable__route-dot';
+                    if (route.route_color) {
+                        dot.style.backgroundColor = '#' + route.route_color;
+                    }
+                    li.appendChild(dot);
+
+                    var text = document.createTextNode(
+                        route.route_short_name + ' \u2014 ' + route.route_long_name
+                    );
+                    li.appendChild(text);
+
+                    list.appendChild(li);
+
+                    if (defaultRoute && route.route_id === defaultRoute) {
+                        defaultOption = li;
+                    }
+                }
+
+                // Update label to placeholder state.
+                label.textContent = 'Select a route\u2026';
+
                 // Pre-select default route if specified.
-                if (defaultRoute) {
-                    selectEl.value = defaultRoute;
+                if (defaultOption && dropdown._selectOption) {
+                    dropdown._selectOption(defaultOption);
                 }
 
                 if (typeof callback === 'function') {
@@ -122,7 +298,7 @@
                 }
             })
             .catch(function (err) {
-                selectEl.innerHTML = '<option value="">Failed to load routes</option>';
+                label.textContent = 'Failed to load routes';
                 console.error('MATA GTFS:', err);
             });
     }
