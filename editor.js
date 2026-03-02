@@ -87,7 +87,7 @@
                                 el(
                                     'button',
                                     { className: 'mata-gtfs-timetable__dropdown-trigger', type: 'button' },
-                                    el('span', { className: 'mata-gtfs-timetable__route-dot', style: { backgroundColor: '#0000FF' } }),
+                                    el('span', { className: 'mata-gtfs-timetable__route-icon', style: { backgroundColor: '#0000FF' } }),
                                     el('span', { className: 'mata-gtfs-timetable__dropdown-label' },
                                         defaultRoute ? 'Route ' + defaultRoute : 'Select a route\u2026'
                                     ),
