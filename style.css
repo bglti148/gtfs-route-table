@@ -148,6 +148,7 @@
    ========================================================================== */
 
 .mata-gtfs-timetable__table {
+    width: max-content;
     border-collapse: collapse;
     font-size: 14px;
     line-height: 1.4;
@@ -205,8 +206,7 @@
     z-index: 1;
     background: #fff;
     border-right: 2px solid #ddd;
-    min-width: 120px;
-    max-width: 180px;
+    max-width: 130px;
     white-space: normal;
     word-wrap: break-word;
 }
@@ -310,7 +310,7 @@
 
     .mata-gtfs-timetable__table thead th:first-child,
     .mata-gtfs-timetable__table tbody td:first-child {
-        min-width: 100px;
+        max-width: 100px;
     }
 }
 
