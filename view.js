@@ -256,7 +256,7 @@
                 state.routes = routes;
                 list.innerHTML = '';
 
-                // Build route options with colored icons.
+                // Build route options with colored dots.
                 var defaultOption = null;
                 for (var i = 0; i < routes.length; i++) {
                     var route = routes[i];
@@ -266,12 +266,12 @@
                     li.setAttribute('data-value', route.route_id);
                     li.className = 'mata-gtfs-timetable__dropdown-option';
 
-                    var icon = document.createElement('span');
-                    icon.className = 'mata-gtfs-timetable__route-icon';
+                    var dot = document.createElement('span');
+                    dot.className = 'mata-gtfs-timetable__route-dot';
                     if (route.route_color) {
-                        icon.style.backgroundColor = '#' + route.route_color;
+                        dot.style.backgroundColor = '#' + route.route_color;
                     }
-                    li.appendChild(icon);
+                    li.appendChild(dot);
 
                     var text = document.createTextNode(
                         route.route_short_name + ' \u2014 ' + route.route_long_name
