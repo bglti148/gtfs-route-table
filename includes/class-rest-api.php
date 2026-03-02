@@ -181,23 +181,23 @@ class MATA_GTFS_REST_API {
             foreach ( $dir_data['trips'] as $trip ) {
                 $trip_stops = isset( $times_by_trip[ $trip->trip_id ] ) ? $times_by_trip[ $trip->trip_id ] : array();
 
-                // Index this trip's times by stop_id (raw GTFS format for sorting).
-                $trip_times_map = array();
-                foreach ( $trip_stops as $ts ) {
-                    $trip_times_map[ $ts->stop_id ] = $ts->arrival_time;
-                }
+                // Build times array by walking through the trip's stops in sequence
+                // order and matching each to the next unmatched position in stop_order.
+                // This handles loop routes where the same stop_id appears twice
+                // (e.g., Route 30 inbound: Airways → Brooks → Airways).
+                $times     = array_fill( 0, count( $stop_order ), null );
+                $raw_times = array_fill( 0, count( $stop_order ), null );
+                $matched   = array_fill( 0, count( $stop_order ), false );
 
-                // Build times array matching stop_order.
-                $times     = array();
-                $raw_times = array();
-                foreach ( $stop_order as $stop ) {
-                    if ( isset( $trip_times_map[ $stop['stop_id'] ] ) ) {
-                        $raw = $trip_times_map[ $stop['stop_id'] ];
-                        $times[]     = $this->format_gtfs_time( $raw );
-                        $raw_times[] = $raw;
-                    } else {
-                        $times[]     = null;
-                        $raw_times[] = null;
+                foreach ( $trip_stops as $ts ) {
+                    // Find the next unmatched column with this stop_id.
+                    for ( $k = 0; $k < count( $stop_order ); $k++ ) {
+                        if ( ! $matched[ $k ] && $stop_order[ $k ]['stop_id'] === $ts->stop_id ) {
+                            $times[ $k ]     = $this->format_gtfs_time( $ts->arrival_time );
+                            $raw_times[ $k ] = $ts->arrival_time;
+                            $matched[ $k ]   = true;
+                            break;
+                        }
                     }
                 }
 
