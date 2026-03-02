@@ -149,7 +149,7 @@
 
 .mata-gtfs-timetable__table {
     width: 100%;
-    table-layout: fixed;
+    max-width: 100%;
     border-collapse: collapse;
     font-size: 14px;
     line-height: 1.4;
@@ -207,10 +207,9 @@
     z-index: 1;
     background: #fff;
     border-right: 2px solid #ddd;
-    width: 140px;
+    max-width: 130px;
     white-space: normal;
     word-wrap: break-word;
-    overflow: hidden;
 }
 
 .mata-gtfs-timetable__table thead th:first-child {
@@ -232,7 +231,6 @@
 
 .mata-gtfs-timetable__table .no-service {
     color: #bbb;
-    text-align: center;
     font-weight: 300;
 }
 
@@ -308,7 +306,7 @@
 
     .mata-gtfs-timetable__table thead th:first-child,
     .mata-gtfs-timetable__table tbody td:first-child {
-        width: 110px;
+        max-width: 100px;
     }
 }
 
