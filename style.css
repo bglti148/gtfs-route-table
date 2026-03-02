@@ -148,7 +148,8 @@
    ========================================================================== */
 
 .mata-gtfs-timetable__table {
-    width: max-content;
+    width: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
     font-size: 14px;
     line-height: 1.4;
@@ -176,7 +177,7 @@
     color: #555;
     vertical-align: bottom;
     white-space: normal;
-    max-width: 110px;
+    overflow: hidden;
 }
 
 .mata-gtfs-timetable__table tbody td {
@@ -206,9 +207,10 @@
     z-index: 1;
     background: #fff;
     border-right: 2px solid #ddd;
-    max-width: 130px;
+    width: 140px;
     white-space: normal;
     word-wrap: break-word;
+    overflow: hidden;
 }
 
 .mata-gtfs-timetable__table thead th:first-child {
@@ -304,13 +306,9 @@
         padding: 4px 6px;
     }
 
-    .mata-gtfs-timetable__table thead th {
-        max-width: 90px;
-    }
-
     .mata-gtfs-timetable__table thead th:first-child,
     .mata-gtfs-timetable__table tbody td:first-child {
-        max-width: 100px;
+        width: 110px;
     }
 }
 
