@@ -1,0 +1,300 @@
+/**
+ * MATA GTFS Timetable — Styles
+ *
+ * All rules scoped to .mata-gtfs-timetable wrapper.
+ * Supports responsive tables, sticky first column, print, and editor preview.
+ */
+
+/* ==========================================================================
+   Controls (route dropdown + date picker)
+   ========================================================================== */
+
+.mata-gtfs-timetable__controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.mata-gtfs-timetable__route-select,
+.mata-gtfs-timetable__date-input {
+    padding: 8px 12px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: #fff;
+    color: #333;
+    min-height: 40px;
+}
+
+.mata-gtfs-timetable__route-select {
+    flex: 1;
+    min-width: 200px;
+    max-width: 400px;
+}
+
+.mata-gtfs-timetable__date-input {
+    width: auto;
+}
+
+.mata-gtfs-timetable__route-select:focus,
+.mata-gtfs-timetable__date-input:focus {
+    outline: 2px solid #0073aa;
+    outline-offset: 1px;
+    border-color: #0073aa;
+}
+
+/* ==========================================================================
+   Table wrapper (horizontal scroll on mobile)
+   ========================================================================== */
+
+.mata-gtfs-timetable__table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 32px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+/* ==========================================================================
+   Table
+   ========================================================================== */
+
+.mata-gtfs-timetable__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.mata-gtfs-timetable__table caption {
+    text-align: left;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 12px 16px;
+    background: #f5f5f5;
+    border-bottom: 1px solid #ddd;
+    caption-side: top;
+}
+
+.mata-gtfs-timetable__table thead th {
+    background: #f9f9f9;
+    border-bottom: 2px solid #ddd;
+    padding: 8px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: #555;
+    vertical-align: bottom;
+}
+
+.mata-gtfs-timetable__table tbody td {
+    padding: 6px 12px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+}
+
+/* Row striping */
+.mata-gtfs-timetable__table tbody tr:nth-child(even) {
+    background-color: #f8f9fa;
+}
+
+.mata-gtfs-timetable__table tbody tr:hover {
+    background-color: #e8f4fd;
+}
+
+/* ==========================================================================
+   Sticky first column (stop names visible during horizontal scroll)
+   ========================================================================== */
+
+.mata-gtfs-timetable__table thead th:first-child,
+.mata-gtfs-timetable__table tbody td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #fff;
+    border-right: 2px solid #ddd;
+    min-width: 160px;
+    max-width: 240px;
+    white-space: normal;
+    word-wrap: break-word;
+}
+
+.mata-gtfs-timetable__table thead th:first-child {
+    background: #f9f9f9;
+    z-index: 2;
+}
+
+.mata-gtfs-timetable__table tbody tr:nth-child(even) td:first-child {
+    background: #f8f9fa;
+}
+
+.mata-gtfs-timetable__table tbody tr:hover td:first-child {
+    background: #e8f4fd;
+}
+
+/* ==========================================================================
+   No-service cells (branching routes)
+   ========================================================================== */
+
+.mata-gtfs-timetable__table .no-service {
+    color: #bbb;
+    text-align: center;
+    font-weight: 300;
+}
+
+/* ==========================================================================
+   Loading state
+   ========================================================================== */
+
+.mata-gtfs-timetable.is-loading {
+    position: relative;
+    min-height: 100px;
+}
+
+.mata-gtfs-timetable.is-loading .mata-gtfs-timetable__tables {
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+.mata-gtfs-timetable.is-loading::after {
+    content: '';
+    position: absolute;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28px;
+    height: 28px;
+    border: 3px solid #ddd;
+    border-top-color: #333;
+    border-radius: 50%;
+    animation: mata-gtfs-spin 0.8s linear infinite;
+}
+
+@keyframes mata-gtfs-spin {
+    to {
+        transform: translateX(-50%) rotate(360deg);
+    }
+}
+
+/* ==========================================================================
+   Message (errors, no service)
+   ========================================================================== */
+
+.mata-gtfs-timetable__message {
+    padding: 16px 20px;
+    background: #fef3cd;
+    border: 1px solid #ffc107;
+    border-radius: 4px;
+    color: #856404;
+    font-size: 14px;
+}
+
+/* ==========================================================================
+   Route color swatch
+   ========================================================================== */
+
+.mata-gtfs-timetable__route-swatch {
+    display: inline-block;
+    width: 2em;
+    height: 2em;
+    border-radius: 4px;
+    vertical-align: middle;
+    margin-right: 8px;
+    text-align: center;
+    line-height: 2em;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 600px) {
+    .mata-gtfs-timetable__controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .mata-gtfs-timetable__route-select {
+        max-width: none;
+    }
+
+    .mata-gtfs-timetable__table {
+        font-size: 13px;
+    }
+
+    .mata-gtfs-timetable__table thead th,
+    .mata-gtfs-timetable__table tbody td {
+        padding: 5px 8px;
+    }
+
+    .mata-gtfs-timetable__table thead th:first-child,
+    .mata-gtfs-timetable__table tbody td:first-child {
+        min-width: 120px;
+    }
+}
+
+/* ==========================================================================
+   Print
+   ========================================================================== */
+
+@media print {
+    .mata-gtfs-timetable__controls {
+        display: none;
+    }
+
+    .mata-gtfs-timetable__table-wrap {
+        overflow: visible;
+        border: none;
+    }
+
+    .mata-gtfs-timetable__table {
+        font-size: 9pt;
+        white-space: normal;
+    }
+
+    .mata-gtfs-timetable__table thead th:first-child,
+    .mata-gtfs-timetable__table tbody td:first-child {
+        position: static;
+        border-right: 1px solid #999;
+    }
+
+    .mata-gtfs-timetable__table caption {
+        background: none;
+        border-bottom: 2px solid #000;
+        font-size: 11pt;
+    }
+
+    .mata-gtfs-timetable__table thead th {
+        background: none;
+        border-bottom: 1px solid #000;
+    }
+
+    .mata-gtfs-timetable__table tbody td {
+        border-bottom: 1px solid #ccc;
+    }
+
+    .mata-gtfs-timetable__message,
+    .mata-gtfs-timetable.is-loading::after {
+        display: none !important;
+    }
+}
+
+/* ==========================================================================
+   Editor preview (disabled state)
+   ========================================================================== */
+
+.mata-gtfs-timetable--editor {
+    opacity: 0.7;
+    pointer-events: none;
+    border: 1px dashed #ccc;
+    padding: 16px;
+    border-radius: 4px;
+    background: #fafafa;
+}
