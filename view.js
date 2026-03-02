@@ -213,19 +213,24 @@
         var table = document.createElement('table');
         table.className = 'mata-gtfs-timetable__table';
 
-        // Caption with route name, direction, and service day.
+        // Caption with route name, direction label, headsign, and service day.
         var caption = document.createElement('caption');
         var dirLabel = direction.direction_id === 0 ? 'Outbound' : 'Inbound';
-        caption.textContent =
+        var captionText =
             'Route ' +
             route.route_short_name +
             ' ' +
             route.route_long_name +
             ' \u2014 ' +
-            (direction.headsign || dirLabel) +
+            dirLabel;
+        if (direction.headsign) {
+            captionText += ' to ' + direction.headsign;
+        }
+        captionText +=
             ' \u2014 ' +
             serviceType.charAt(0).toUpperCase() +
             serviceType.slice(1);
+        caption.textContent = captionText;
         table.appendChild(caption);
 
         // Route color swatch bar.

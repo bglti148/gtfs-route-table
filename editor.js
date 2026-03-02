@@ -83,7 +83,7 @@
                                 el(
                                     'caption',
                                     null,
-                                    'Outbound — ' + (defaultRoute ? 'Route ' + defaultRoute : 'Select route to view schedule')
+                                    (defaultRoute ? 'Route ' + defaultRoute + ' — Outbound' : 'Select route to view schedule')
                                 ),
                                 el(
                                     'thead',
